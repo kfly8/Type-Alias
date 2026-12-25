@@ -15,22 +15,18 @@ for my $time (1, 2) {
 }
 
 {
-    my @aliases = ('T');
-    my @functions = ('F');
-    package Placeholder;
-    Type::Alias->import(-alias => \@aliases, -fun => \@functions);
-    @aliases = @functions = ();
-}
-
-{
     package Named;
     my @aliases = ('T');
-    Type::Alias->import(-alias => \@aliases);
-    $aliases[0] = 'Other';
+    my @functions = ('F');
+    Type::Alias->import(-alias => \@aliases, -fun => \@functions);
+    $aliases[0] = $functions[0] = 'Other';
 }
 
 ok !eval { Named::T(); 1 }, 'an undefined alias fails';
 like $@, qr/type alias 'T'/, '... naming the declared one';
+
+ok !eval { &Named::F(); 1 }, 'an undefined function fails';
+like $@, qr/type function 'F'/, '... naming the declared one';
 
 {
     my $constraint = bless {}, '0';
