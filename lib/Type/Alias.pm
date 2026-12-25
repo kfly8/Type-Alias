@@ -1,10 +1,9 @@
 package Type::Alias;
-use strict;
+use v5.24;
 use warnings;
 
-our $VERSION = "0.06";
+our $VERSION = "v0.60.0";
 
-use feature qw(state);
 use Carp qw(croak);
 use Scalar::Util qw(blessed);
 use Types::Standard qw(Dict Tuple Undef Bool);
