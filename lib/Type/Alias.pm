@@ -62,7 +62,8 @@ sub _predefine_type_aliases {
     my ($class, $target_package, $type_aliases) = @_;
     $type_aliases //= [];
 
-    for my $alias_name (@$type_aliases) {
+    for (@$type_aliases) {
+        my $alias_name = $_; # a copy: the placeholder keeps the name it was declared with
         if ($target_package->can($alias_name)) {
             croak "Cannot predeclare type alias '${target_package}::${alias_name}'.";
         }
@@ -78,7 +79,8 @@ sub _predefine_type_functions {
     my ($class, $target_package, $type_functions) = @_;
     $type_functions //= [];
 
-    for my $type_function (@$type_functions) {
+    for (@$type_functions) {
+        my $type_function = $_;
         if ($target_package->can($type_function)) {
             croak "Cannot predeclare type function '${target_package}::${type_function}'.";
         }
@@ -93,7 +95,7 @@ sub _predefine_type_functions {
 sub to_type {
     my $v = shift;
 
-    if (blessed($v)) {
+    if (defined blessed($v)) {
         _to_type_object($v);
     }
     elsif (ref $v) {
@@ -176,13 +178,15 @@ sub generate_type_alias {
 
     if ( (ref $type_args||'') eq 'CODE') {
         return sub :prototype(;$) {
-            state $type = to_type($type_args);
+            state $type;
+            $type //= to_type($type_args); # try again after a failure
             $type->(@_);
         };
     }
     else {
         return sub :prototype() {
-            state $type = to_type($type_args);
+            state $type;
+            $type //= to_type($type_args); # try again after a failure
             $type;
         }
     }
