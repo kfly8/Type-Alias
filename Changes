@@ -1,6 +1,8 @@
 Revision history for Perl extension Type-Alias
 
 {{$NEXT}}
+
+v0.61.0 2026-12-25T13:52:53Z
     - A type alias whose declaration fails keeps failing, instead of returning undef.
     - The message of an undefined alias or function names the one declared.
     - A type constraint blessed into the package "0" is used as it is.
