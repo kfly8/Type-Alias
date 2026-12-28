@@ -11,6 +11,11 @@ package OnlyCheck {
     sub check { 1 }
 }
 
+package OnlyGetMessage {
+    sub new { bless {}, shift }
+    sub get_message { 'ok' }
+}
+
 package MyType {
     sub new { bless {}, shift }
     sub check { 1 }
@@ -34,8 +39,10 @@ subtest 'If type constraint object is passed, return it.' => sub {
         eval { Type::Alias::to_type($type) };
         ok $@;
 
-        eval { Type::Alias::to_type(OnlyCheck->new) };
-        like $@, qr/This object is not supported: OnlyCheck/, 'both methods are required';
+        for my $class (qw(OnlyCheck OnlyGetMessage)) {
+            eval { Type::Alias::to_type($class->new) };
+            like $@, qr/This object is not supported: $class/, "both methods are required, not as in $class";
+        }
     };
 };
 
